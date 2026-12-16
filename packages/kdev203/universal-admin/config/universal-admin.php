@@ -9,6 +9,9 @@ return [
     // Routes pe lagne wale middleware
     'middleware' => ['web'],
 
+    // Auth guard jisse admin login hoga (host app ke config/auth.php se)
+    'guard' => env('UNIVERSAL_ADMIN_GUARD', 'web'),
+
     // Sidebar menu. 'route' => null matlab module abhi "coming soon" hai.
     'menu' => [
         'Main' => [

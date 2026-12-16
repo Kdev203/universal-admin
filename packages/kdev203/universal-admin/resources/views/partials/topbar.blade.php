@@ -24,7 +24,7 @@
 
         <div class="dropdown ms-2">
             <a href="#" class="d-flex align-items-center gap-2 text-decoration-none ua-user" data-bs-toggle="dropdown" aria-expanded="false">
-                @php($name = auth()->user()->name ?? 'Admin')
+                @php($name = auth(config('universal-admin.guard'))->user()->name ?? 'Admin')
                 <span class="ua-avatar">{{ strtoupper(substr($name, 0, 1)) }}</span>
                 <span class="d-none d-sm-block lh-sm">
                     <span class="d-block fw-semibold small">{{ $name }}</span>
@@ -36,7 +36,14 @@
                 <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
                 <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item text-danger" href="#"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                <li>
+                    <form method="POST" action="{{ route('universal-admin.logout') }}">
+                        @csrf
+                        <button type="submit" class="dropdown-item text-danger">
+                            <i class="bi bi-box-arrow-right me-2"></i>Logout
+                        </button>
+                    </form>
+                </li>
             </ul>
         </div>
     </div>

@@ -117,3 +117,29 @@ body { font-size: 0.925rem; }
         display: block; position: fixed; inset: 0; z-index: 1035; background: rgba(15, 23, 42, .55);
     }
 }
+
+/* Sidebar: labels ek line me rakho */
+.ua-nav-link { white-space: nowrap; }
+
+/* Auth (login) page */
+.ua-auth {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background:
+        radial-gradient(900px 500px at 10% -10%, rgba(99, 102, 241, .18), transparent 60%),
+        radial-gradient(700px 500px at 100% 110%, rgba(139, 92, 246, .16), transparent 60%),
+        var(--bs-body-bg);
+}
+.ua-auth-card {
+    width: 100%;
+    max-width: 440px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 16px;
+    box-shadow: 0 20px 45px -20px rgba(15, 23, 42, .25);
+}
+.ua-auth .ua-brand-icon { width: 52px; height: 52px; border-radius: 14px; font-size: 1.4rem; }
+.ua-auth .input-group-text { background: var(--bs-tertiary-bg); color: var(--bs-secondary-color); }
+.ua-auth .form-control:focus { border-color: var(--bs-primary); box-shadow: 0 0 0 .2rem rgba(99, 102, 241, .15); }
