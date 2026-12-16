@@ -1,0 +1,25 @@
+{
+    "name": "kdev203/universal-admin",
+    "description": "Universal admin engine for Laravel: users, roles, settings, modules, calendar, activity logs and more.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["laravel", "admin", "admin-panel", "dashboard"],
+    "require": {
+        "php": "^8.2",
+        "illuminate/support": "^11.0|^12.0|^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Kdev203\\UniversalAdmin\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Kdev203\\UniversalAdmin\\UniversalAdminServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

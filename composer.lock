@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "53b5d56b3b7e3cbac1713e68c8850f6c",
+    "content-hash": "835bf5eea84910a2c568c260dcb55bb5",
     "packages": [
         {
             "name": "brick/math",
@@ -1060,6 +1060,45 @@
                 }
             ],
             "time": "2026-08-24T09:15:32+00:00"
+        },
+        {
+            "name": "kdev203/universal-admin",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/kdev203/universal-admin",
+                "reference": "4f86285448839a49c17bad8ed250d4acb558b42a"
+            },
+            "require": {
+                "illuminate/support": "^11.0|^12.0|^13.0",
+                "php": "^8.2"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Kdev203\\UniversalAdmin\\UniversalAdminServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Kdev203\\UniversalAdmin\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Universal admin engine for Laravel: users, roles, settings, modules, calendar, activity logs and more.",
+            "keywords": [
+                "admin",
+                "admin-panel",
+                "dashboard",
+                "laravel"
+            ],
+            "transport-options": {
+                "relative": true
+            }
         },
         {
             "name": "laravel/framework",
@@ -8474,7 +8513,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": [],
+    "stability-flags": {
+        "kdev203/universal-admin": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
