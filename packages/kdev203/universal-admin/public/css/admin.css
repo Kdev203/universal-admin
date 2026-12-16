@@ -143,3 +143,10 @@ body { font-size: 0.925rem; }
 .ua-auth .ua-brand-icon { width: 52px; height: 52px; border-radius: 14px; font-size: 1.4rem; }
 .ua-auth .input-group-text { background: var(--bs-tertiary-bg); color: var(--bs-secondary-color); }
 .ua-auth .form-control:focus { border-color: var(--bs-primary); box-shadow: 0 0 0 .2rem rgba(99, 102, 241, .15); }
+
+/* Roles permission matrix */
+.ua-matrix th { white-space: nowrap; }
+.ua-matrix th:first-child,
+.ua-matrix td:first-child { min-width: 200px; }
+.ua-matrix .form-check-input { width: 1.15rem; height: 1.15rem; cursor: pointer; }
+.ua-matrix tbody tr:hover { background: var(--bs-tertiary-bg); }

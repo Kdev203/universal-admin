@@ -11,11 +11,10 @@
         document.documentElement.setAttribute('data-bs-theme', localStorage.getItem('ua-theme') || 'light');
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="{{ asset('vendor/universal-admin/css/admin.css') }}" rel="stylesheet">
+    @php($assets = asset('vendor/universal-admin'))
+    <link href="{{ $assets }}/libs/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ $assets }}/libs/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{{ $assets }}/css/admin.css" rel="stylesheet">
     @stack('styles')
 </head>
 <body>
@@ -27,6 +26,7 @@
             @include('universal-admin::partials.topbar')
 
             <main class="ua-content">
+                @include('universal-admin::partials.alerts')
                 @yield('content')
             </main>
 
@@ -37,8 +37,8 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ asset('vendor/universal-admin/js/admin.js') }}"></script>
+    <script src="{{ $assets }}/libs/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="{{ $assets }}/js/admin.js"></script>
     @stack('scripts')
 </body>
 </html>

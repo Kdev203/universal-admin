@@ -1,3 +1,6 @@
+@php
+    $uaUser = auth(config('universal-admin.guard'))->user();
+@endphp
 <aside class="ua-sidebar" id="uaSidebar">
     <a href="{{ route('universal-admin.dashboard') }}" class="ua-brand">
         <span class="ua-brand-icon"><i class="bi bi-grid-1x2-fill"></i></span>
@@ -6,12 +9,19 @@
 
     <nav class="ua-nav">
         @foreach (config('universal-admin.menu') as $group => $items)
+            @php
+                $visible = collect($items)->filter(
+                    fn ($i) => empty($i['can']) || $uaUser?->can($i['can'])
+                );
+            @endphp
+            @continue($visible->isEmpty())
+
             <div class="ua-nav-group">{{ $group }}</div>
 
-            @foreach ($items as $item)
+            @foreach ($visible as $item)
                 @php
                     $enabled = $item['route'] && Route::has($item['route']);
-                    $active = $enabled && request()->routeIs($item['route'] . '*');
+                    $active = $enabled && request()->routeIs($item['active'] ?? $item['route']);
                 @endphp
 
                 @if ($enabled)

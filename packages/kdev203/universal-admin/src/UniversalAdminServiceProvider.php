@@ -3,9 +3,12 @@
 namespace Kdev203\UniversalAdmin;
 
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Kdev203\UniversalAdmin\Console\Commands\CreateAdminCommand;
+use Kdev203\UniversalAdmin\Console\Commands\SyncPermissionsCommand;
 use Kdev203\UniversalAdmin\Http\Middleware\Authenticate;
+use Kdev203\UniversalAdmin\Http\Middleware\EnsureAdminAccess;
 
 class UniversalAdminServiceProvider extends ServiceProvider
 {
@@ -17,6 +20,15 @@ class UniversalAdminServiceProvider extends ServiceProvider
     public function boot(Router $router): void
     {
         $router->aliasMiddleware('universal-admin.auth', Authenticate::class);
+        $router->aliasMiddleware('universal-admin.access', EnsureAdminAccess::class);
+
+        // Super Admin ko har ability automatically milti hai
+        Gate::before(function ($user, string $ability) {
+            return method_exists($user, 'hasRole')
+                && $user->hasRole(config('universal-admin.super_admin_role'))
+                    ? true
+                    : null;
+        });
 
         $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
         $this->loadViewsFrom(__DIR__ . '/../resources/views', 'universal-admin');
@@ -25,6 +37,7 @@ class UniversalAdminServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 CreateAdminCommand::class,
+                SyncPermissionsCommand::class,
             ]);
 
             $this->publishes([
