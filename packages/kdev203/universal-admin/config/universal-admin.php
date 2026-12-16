@@ -45,7 +45,7 @@ return [
             ['label' => 'Dashboard', 'icon' => 'bi-speedometer2', 'route' => 'universal-admin.dashboard'],
         ],
         'Management' => [
-            ['label' => 'Users', 'icon' => 'bi-people', 'route' => null, 'can' => 'users.view'],
+           ['label' => 'Users', 'icon' => 'bi-people', 'route' => 'universal-admin.users.index', 'active' => 'universal-admin.users.*', 'can' => 'users.view'],
             ['label' => 'Roles & Permissions', 'icon' => 'bi-shield-lock', 'route' => 'universal-admin.roles.index', 'active' => 'universal-admin.roles.*', 'can' => 'roles.view'],
         ],
         'Communication' => [

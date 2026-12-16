@@ -37,13 +37,14 @@ class LoginController extends Controller
             ]);
         }
 
-        $credentials = $request->only('email', 'password');
+        // Inactive users login nahi kar sakte
+        $credentials = $request->only('email', 'password') + ['is_active' => true];
 
         if (! $this->guard()->attempt($credentials, $request->boolean('remember'))) {
             RateLimiter::hit($key);
 
             throw ValidationException::withMessages([
-                'email' => 'These credentials do not match our records.',
+                'email' => 'These credentials do not match our records, or the account is inactive.',
             ]);
         }
 

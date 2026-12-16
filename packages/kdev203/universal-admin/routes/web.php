@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Kdev203\UniversalAdmin\Http\Controllers\DashboardController;
 use Kdev203\UniversalAdmin\Http\Controllers\LoginController;
 use Kdev203\UniversalAdmin\Http\Controllers\RoleController;
+use Kdev203\UniversalAdmin\Http\Controllers\UserController;
 
 Route::prefix(config('universal-admin.route_prefix'))
     ->middleware(config('universal-admin.middleware'))
@@ -19,5 +20,8 @@ Route::prefix(config('universal-admin.route_prefix'))
             Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
 
             Route::resource('roles', RoleController::class)->except('show');
+
+            Route::patch('users/{user}/status', [UserController::class, 'toggleStatus'])->name('users.status');
+            Route::resource('users', UserController::class)->except('show');
         });
     });
