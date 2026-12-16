@@ -60,7 +60,7 @@ return [
             ['label' => 'Modules', 'icon' => 'bi-puzzle', 'route' => null, 'can' => 'modules.view'],
             ['label' => 'Activity Logs', 'icon' => 'bi-activity', 'route' => null, 'can' => 'activity_logs.view'],
             ['label' => 'Reports', 'icon' => 'bi-bar-chart-line', 'route' => null, 'can' => 'reports.view'],
-            ['label' => 'Settings', 'icon' => 'bi-gear', 'route' => null, 'can' => 'settings.view'],
+            ['label' => 'Settings', 'icon' => 'bi-gear', 'route' => 'universal-admin.settings.edit', 'active' => 'universal-admin.settings.*', 'can' => 'settings.view'],
             ['label' => 'Backups', 'icon' => 'bi-hdd-stack', 'route' => null, 'can' => 'backups.view'],
         ],
     ],

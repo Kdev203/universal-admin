@@ -2,13 +2,16 @@
 
 namespace Kdev203\UniversalAdmin;
 
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Kdev203\UniversalAdmin\Console\Commands\CreateAdminCommand;
 use Kdev203\UniversalAdmin\Console\Commands\SyncPermissionsCommand;
 use Kdev203\UniversalAdmin\Http\Middleware\Authenticate;
 use Kdev203\UniversalAdmin\Http\Middleware\EnsureAdminAccess;
+use Kdev203\UniversalAdmin\Support\Settings;
 
 class UniversalAdminServiceProvider extends ServiceProvider
 {
@@ -28,6 +31,14 @@ class UniversalAdminServiceProvider extends ServiceProvider
                 && $user->hasRole(config('universal-admin.super_admin_role'))
                     ? true
                     : null;
+        });
+
+        // Saari providers boot hone ke baad saved settings (timezone etc.) lagao
+        $this->app->booted(fn () => Settings::apply());
+
+        // Email sending off ho to koi bhi mail send nahi hogi (false return = cancel)
+        Event::listen(MessageSending::class, function () {
+            return Settings::bool('mail_enabled') ? null : false;
         });
 
         $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
