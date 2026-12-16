@@ -25,6 +25,10 @@ class UniversalAdminServiceProvider extends ServiceProvider
             $this->publishes([
                 __DIR__ . '/../resources/views' => resource_path('views/vendor/universal-admin'),
             ], 'universal-admin-views');
+
+            $this->publishes([
+                __DIR__ . '/../public' => public_path('vendor/universal-admin'),
+            ], 'universal-admin-assets');
         }
     }
 }
