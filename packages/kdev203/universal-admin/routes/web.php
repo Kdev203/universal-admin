@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use Kdev203\UniversalAdmin\Http\Controllers\ActivityLogController;
 use Kdev203\UniversalAdmin\Http\Controllers\DashboardController;
+use Kdev203\UniversalAdmin\Http\Controllers\EmailLogController;
+use Kdev203\UniversalAdmin\Http\Controllers\EmailTemplateController;
 use Kdev203\UniversalAdmin\Http\Controllers\LoginController;
 use Kdev203\UniversalAdmin\Http\Controllers\RoleController;
 use Kdev203\UniversalAdmin\Http\Controllers\SettingsController;
@@ -31,5 +33,13 @@ Route::prefix(config('universal-admin.route_prefix'))
 
             Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
             Route::delete('activity-logs', [ActivityLogController::class, 'destroy'])->name('activity-logs.destroy');
+
+            Route::post('email-templates/{email_template}/test', [EmailTemplateController::class, 'test'])
+                ->name('email-templates.test');
+            Route::resource('email-templates', EmailTemplateController::class);
+
+            Route::get('email-logs', [EmailLogController::class, 'index'])->name('email-logs.index');
+            Route::get('email-logs/{email_log}', [EmailLogController::class, 'show'])->name('email-logs.show');
+            Route::delete('email-logs', [EmailLogController::class, 'destroy'])->name('email-logs.destroy');
         });
     });

@@ -3,6 +3,9 @@
 namespace Kdev203\UniversalAdmin;
 
 use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Mail\Events\MessageSent;
+use Illuminate\Queue\Events\JobExceptionOccurred;
+use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -11,8 +14,10 @@ use Kdev203\UniversalAdmin\Console\Commands\CreateAdminCommand;
 use Kdev203\UniversalAdmin\Console\Commands\SyncPermissionsCommand;
 use Kdev203\UniversalAdmin\Http\Middleware\Authenticate;
 use Kdev203\UniversalAdmin\Http\Middleware\EnsureAdminAccess;
+use Kdev203\UniversalAdmin\Models\EmailTemplate;
 use Kdev203\UniversalAdmin\Models\Setting;
 use Kdev203\UniversalAdmin\Observers\ModelActivityObserver;
+use Kdev203\UniversalAdmin\Support\EmailLogger;
 use Kdev203\UniversalAdmin\Support\Settings;
 
 class UniversalAdminServiceProvider extends ServiceProvider
@@ -41,10 +46,7 @@ class UniversalAdminServiceProvider extends ServiceProvider
             $this->registerActivityLogging();
         });
 
-        // Email sending off ho to koi bhi mail send nahi hogi (false return = cancel)
-        Event::listen(MessageSending::class, function () {
-            return Settings::bool('mail_enabled') ? null : false;
-        });
+        $this->registerMailHooks();
 
         $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
         $this->loadViewsFrom(__DIR__ . '/../resources/views', 'universal-admin');
@@ -70,6 +72,32 @@ class UniversalAdminServiceProvider extends ServiceProvider
         }
     }
 
+    /** Email on/off + har mail ka log (sent / failed / blocked) */
+    private function registerMailHooks(): void
+    {
+        Event::listen(MessageSending::class, function (MessageSending $event) {
+            if (! Settings::bool('mail_enabled')) {
+                EmailLogger::blocked($event);
+
+                return false; // false return = mail cancel
+            }
+
+            EmailLogger::sending($event);
+
+            return null;
+        });
+
+        Event::listen(MessageSent::class, fn (MessageSent $event) => EmailLogger::sent($event));
+
+        // Queue job fail ho ya request/command khatam ho jaye, to adhoori mails failed mark hongi
+        Event::listen(
+            [JobFailed::class, JobExceptionOccurred::class],
+            fn ($event) => EmailLogger::failPending($event->exception)
+        );
+
+        $this->app->terminating(fn () => EmailLogger::failPending());
+    }
+
     private function registerActivityLogging(): void
     {
         $userModel = config('auth.providers.users.model');
@@ -79,6 +107,7 @@ class UniversalAdminServiceProvider extends ServiceProvider
         }
 
         $this->observe(Setting::class, new ModelActivityObserver('Setting', 'key'));
+        $this->observe(EmailTemplate::class, new ModelActivityObserver('Email template', 'name', ['body']));
     }
 
     private function observe(string $modelClass, ModelActivityObserver $observer): void

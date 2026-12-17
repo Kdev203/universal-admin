@@ -49,8 +49,8 @@ return [
             ['label' => 'Roles & Permissions', 'icon' => 'bi-shield-lock', 'route' => 'universal-admin.roles.index', 'active' => 'universal-admin.roles.*', 'can' => 'roles.view'],
         ],
         'Communication' => [
-            ['label' => 'Email Templates', 'icon' => 'bi-envelope-paper', 'route' => null, 'can' => 'email_templates.view'],
-            ['label' => 'Email Logs', 'icon' => 'bi-envelope-check', 'route' => null, 'can' => 'email_logs.view'],
+            ['label' => 'Email Templates', 'icon' => 'bi-envelope-paper', 'route' => 'universal-admin.email-templates.index', 'active' => 'universal-admin.email-templates.*', 'can' => 'email_templates.view'],
+            ['label' => 'Email Logs', 'icon' => 'bi-envelope-check', 'route' => 'universal-admin.email-logs.index', 'active' => 'universal-admin.email-logs.*', 'can' => 'email_logs.view'],
             ['label' => 'Notifications', 'icon' => 'bi-bell', 'route' => null, 'can' => 'notifications.view'],
         ],
         'Scheduling' => [
