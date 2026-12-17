@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Kdev203\UniversalAdmin\Http\Requests\RoleRequest;
+use Kdev203\UniversalAdmin\Support\ActivityLogger;
 use Kdev203\UniversalAdmin\Support\PermissionRegistry;
 use Spatie\Permission\Models\Role;
 
@@ -49,7 +50,12 @@ class RoleController implements HasMiddleware
             'guard_name' => $this->guard(),
         ]);
 
-        $role->syncPermissions($request->validated('permissions', []));
+        $permissions = $request->validated('permissions', []);
+        $role->syncPermissions($permissions);
+
+        ActivityLogger::log('created', "Role {$role->name} created", $role, [
+            'permissions' => array_values($permissions),
+        ]);
 
         return redirect()
             ->route('universal-admin.roles.index')
@@ -73,8 +79,24 @@ class RoleController implements HasMiddleware
 
         PermissionRegistry::sync();
 
+        $oldName = $role->name;
+        $oldPermissions = $this->permissionNames($role);
+
         $role->update(['name' => $request->validated('name')]);
         $role->syncPermissions($request->validated('permissions', []));
+        $role->load('permissions');
+
+        $newPermissions = $this->permissionNames($role);
+
+        $changes = array_filter([
+            'name' => $oldName !== $role->name ? ['old' => $oldName, 'new' => $role->name] : null,
+            'permissions_added' => array_values(array_diff($newPermissions, $oldPermissions)),
+            'permissions_removed' => array_values(array_diff($oldPermissions, $newPermissions)),
+        ]);
+
+        if ($changes !== []) {
+            ActivityLogger::log('updated', "Role {$role->name} updated", $role, $changes);
+        }
 
         return redirect()
             ->route('universal-admin.roles.index')
@@ -93,7 +115,10 @@ class RoleController implements HasMiddleware
                 ->with('error', 'This role is assigned to users. Remove it from them first.');
         }
 
+        $name = $role->name;
         $role->delete();
+
+        ActivityLogger::log('deleted', "Role {$name} deleted");
 
         return redirect()
             ->route('universal-admin.roles.index')
@@ -108,6 +133,11 @@ class RoleController implements HasMiddleware
             'columns' => PermissionRegistry::columns(),
             'selected' => $role->exists ? $role->permissions->pluck('name')->all() : [],
         ];
+    }
+
+    private function permissionNames(Role $role): array
+    {
+        return $role->permissions->pluck('name')->sort()->values()->all();
     }
 
     private function isProtected(Role $role): bool

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Kdev203\UniversalAdmin\Http\Requests\LoginRequest;
+use Kdev203\UniversalAdmin\Support\ActivityLogger;
 
 class LoginController extends Controller
 {
@@ -27,10 +28,15 @@ class LoginController extends Controller
 
     public function store(LoginRequest $request): RedirectResponse
     {
-        $key = Str::lower($request->input('email')) . '|' . $request->ip();
+        $email = $request->input('email');
+        $key = Str::lower($email) . '|' . $request->ip();
 
         if (RateLimiter::tooManyAttempts($key, self::MAX_ATTEMPTS)) {
             $seconds = RateLimiter::availableIn($key);
+
+            ActivityLogger::log('login_failed', "Sign-in blocked for {$email} (too many attempts)", null, [
+                'email' => $email,
+            ]);
 
             throw ValidationException::withMessages([
                 'email' => "Too many login attempts. Please try again in {$seconds} seconds.",
@@ -43,6 +49,10 @@ class LoginController extends Controller
         if (! $this->guard()->attempt($credentials, $request->boolean('remember'))) {
             RateLimiter::hit($key);
 
+            ActivityLogger::log('login_failed', "Failed sign-in attempt for {$email}", null, [
+                'email' => $email,
+            ]);
+
             throw ValidationException::withMessages([
                 'email' => 'These credentials do not match our records, or the account is inactive.',
             ]);
@@ -51,11 +61,20 @@ class LoginController extends Controller
         RateLimiter::clear($key);
         $request->session()->regenerate();
 
+        $user = $this->guard()->user();
+        ActivityLogger::log('login', "{$user->name} signed in", $user, [], $user);
+
         return redirect()->intended(route('universal-admin.dashboard'));
     }
 
     public function destroy(Request $request): RedirectResponse
     {
+        $user = $this->guard()->user();
+
+        if ($user) {
+            ActivityLogger::log('logout', "{$user->name} signed out", $user, [], $user);
+        }
+
         $this->guard()->logout();
 
         $request->session()->invalidate();

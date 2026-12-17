@@ -150,3 +150,16 @@ body { font-size: 0.925rem; }
 .ua-matrix td:first-child { min-width: 200px; }
 .ua-matrix .form-check-input { width: 1.15rem; height: 1.15rem; cursor: pointer; }
 .ua-matrix tbody tr:hover { background: var(--bs-tertiary-bg); }
+
+.ua-log-props {
+    margin: 0;
+    padding: .6rem .75rem;
+    max-height: 220px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: .75rem;
+    border-radius: 8px;
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-body-color);
+}

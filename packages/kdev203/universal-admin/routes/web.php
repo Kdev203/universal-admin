@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Kdev203\UniversalAdmin\Http\Controllers\ActivityLogController;
 use Kdev203\UniversalAdmin\Http\Controllers\DashboardController;
 use Kdev203\UniversalAdmin\Http\Controllers\LoginController;
 use Kdev203\UniversalAdmin\Http\Controllers\RoleController;
@@ -27,5 +28,8 @@ Route::prefix(config('universal-admin.route_prefix'))
 
             Route::get('settings', [SettingsController::class, 'edit'])->name('settings.edit');
             Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
+
+            Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
+            Route::delete('activity-logs', [ActivityLogController::class, 'destroy'])->name('activity-logs.destroy');
         });
     });

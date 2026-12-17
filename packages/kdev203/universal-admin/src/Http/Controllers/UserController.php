@@ -10,7 +10,7 @@ use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Hash;
 use Kdev203\UniversalAdmin\Http\Requests\UserRequest;
 use Spatie\Permission\Models\Role;
-
+use Kdev203\UniversalAdmin\Support\ActivityLogger;
 class UserController implements HasMiddleware
 {
     public static function middleware(): array
@@ -71,10 +71,12 @@ class UserController implements HasMiddleware
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
+            
             'is_active' => $request->boolean('is_active'),
         ])->save();
 
         $user->syncRoles($data['roles'] ?? []);
+        ActivityLogger::roleChange($user, [], $data['roles'] ?? []);
 
         return redirect()
             ->route('universal-admin.users.index')
@@ -122,7 +124,9 @@ class UserController implements HasMiddleware
         }
 
         $user->save();
+        $rolesBefore = $user->roles->pluck('name')->all();
         $user->syncRoles($roles);
+        ActivityLogger::roleChange($user, $rolesBefore, $roles);
 
         return redirect()
             ->route('universal-admin.users.index')

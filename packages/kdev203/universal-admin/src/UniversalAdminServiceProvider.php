@@ -11,6 +11,8 @@ use Kdev203\UniversalAdmin\Console\Commands\CreateAdminCommand;
 use Kdev203\UniversalAdmin\Console\Commands\SyncPermissionsCommand;
 use Kdev203\UniversalAdmin\Http\Middleware\Authenticate;
 use Kdev203\UniversalAdmin\Http\Middleware\EnsureAdminAccess;
+use Kdev203\UniversalAdmin\Models\Setting;
+use Kdev203\UniversalAdmin\Observers\ModelActivityObserver;
 use Kdev203\UniversalAdmin\Support\Settings;
 
 class UniversalAdminServiceProvider extends ServiceProvider
@@ -33,8 +35,11 @@ class UniversalAdminServiceProvider extends ServiceProvider
                     : null;
         });
 
-        // Saari providers boot hone ke baad saved settings (timezone etc.) lagao
-        $this->app->booted(fn () => Settings::apply());
+        // Saari providers boot hone ke baad: saved settings lagao aur activity logging chalu karo
+        $this->app->booted(function () {
+            Settings::apply();
+            $this->registerActivityLogging();
+        });
 
         // Email sending off ho to koi bhi mail send nahi hogi (false return = cancel)
         Event::listen(MessageSending::class, function () {
@@ -63,5 +68,23 @@ class UniversalAdminServiceProvider extends ServiceProvider
                 __DIR__ . '/../public' => public_path('vendor/universal-admin'),
             ], 'universal-admin-assets');
         }
+    }
+
+    private function registerActivityLogging(): void
+    {
+        $userModel = config('auth.providers.users.model');
+
+        if ($userModel && class_exists($userModel)) {
+            $this->observe($userModel, new ModelActivityObserver('User', 'name', ['password']));
+        }
+
+        $this->observe(Setting::class, new ModelActivityObserver('Setting', 'key'));
+    }
+
+    private function observe(string $modelClass, ModelActivityObserver $observer): void
+    {
+        $modelClass::created(fn ($model) => $observer->created($model));
+        $modelClass::updated(fn ($model) => $observer->updated($model));
+        $modelClass::deleted(fn ($model) => $observer->deleted($model));
     }
 }
