@@ -52,6 +52,7 @@ class EmailLogger
     }
 
     /** Jo mails "sent" nahi ho payin (exception / process khatam), unhe failed mark karo */
+       /** Jo mails "sent" nahi ho payin (exception / process khatam), unhe failed mark karo */
     public static function failPending(?\Throwable $exception = null): void
     {
         if (self::$pending === []) {
@@ -68,6 +69,14 @@ class EmailLogger
                     ? Str::limit($exception->getMessage(), 1000, '')
                     : 'Sending failed or was interrupted. Check the mail configuration and the application log.',
             ]);
+
+            Notifier::toAdmins(
+                'Email delivery failed',
+                count($ids) . ' email(s) could not be sent. Check the Email Logs for details.',
+                route('universal-admin.email-logs.index', [], false),
+                'danger',
+                false
+            );
         } catch (\Throwable $e) {
             report($e);
         }

@@ -18,6 +18,7 @@ use Kdev203\UniversalAdmin\Models\EmailTemplate;
 use Kdev203\UniversalAdmin\Models\Setting;
 use Kdev203\UniversalAdmin\Observers\ModelActivityObserver;
 use Kdev203\UniversalAdmin\Support\EmailLogger;
+use Kdev203\UniversalAdmin\Support\Notifier;
 use Kdev203\UniversalAdmin\Support\Settings;
 
 class UniversalAdminServiceProvider extends ServiceProvider
@@ -40,10 +41,11 @@ class UniversalAdminServiceProvider extends ServiceProvider
                     : null;
         });
 
-        // Saari providers boot hone ke baad: saved settings lagao aur activity logging chalu karo
+        // Saari providers boot hone ke baad: saved settings lagao, activity logging aur notification hooks chalu karo
         $this->app->booted(function () {
             Settings::apply();
             $this->registerActivityLogging();
+            $this->registerNotificationHooks();
         });
 
         $this->registerMailHooks();
@@ -108,6 +110,23 @@ class UniversalAdminServiceProvider extends ServiceProvider
 
         $this->observe(Setting::class, new ModelActivityObserver('Setting', 'key'));
         $this->observe(EmailTemplate::class, new ModelActivityObserver('Email template', 'name', ['body']));
+    }
+
+    /** Naya user bane to baaki admins ko notification */
+    private function registerNotificationHooks(): void
+    {
+        $userModel = config('auth.providers.users.model');
+
+        if ($userModel && class_exists($userModel)) {
+            $userModel::created(function ($user) {
+                Notifier::toAdmins(
+                    'New user created',
+                    "{$user->name} ({$user->email}) was added.",
+                    route('universal-admin.users.edit', $user->getKey(), false),
+                    'info'
+                );
+            });
+        }
     }
 
     private function observe(string $modelClass, ModelActivityObserver $observer): void

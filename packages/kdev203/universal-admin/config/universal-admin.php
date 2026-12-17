@@ -51,7 +51,7 @@ return [
         'Communication' => [
             ['label' => 'Email Templates', 'icon' => 'bi-envelope-paper', 'route' => 'universal-admin.email-templates.index', 'active' => 'universal-admin.email-templates.*', 'can' => 'email_templates.view'],
             ['label' => 'Email Logs', 'icon' => 'bi-envelope-check', 'route' => 'universal-admin.email-logs.index', 'active' => 'universal-admin.email-logs.*', 'can' => 'email_logs.view'],
-            ['label' => 'Notifications', 'icon' => 'bi-bell', 'route' => null, 'can' => 'notifications.view'],
+            ['label' => 'Notifications', 'icon' => 'bi-bell', 'route' => 'universal-admin.notifications.index', 'active' => 'universal-admin.notifications.*', 'can' => 'notifications.view'],
         ],
         'Scheduling' => [
             ['label' => 'Calendar & Meetings', 'icon' => 'bi-calendar-event', 'route' => null, 'can' => 'meetings.view'],
